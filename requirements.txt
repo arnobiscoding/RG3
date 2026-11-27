@@ -2,6 +2,7 @@ selenium
 pymongo
 python-dotenv
 webdriver-manager
+requests
 
 scikit-learn
 tensorflow==2.21.0

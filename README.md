@@ -14,10 +14,10 @@ Note: This project is for learning and experimentation. Random systems may not b
 
 ## Current Status
 
-- Data scraping is implemented with Selenium.
-- Two data output modes are available:
-  - `scraper/scraper.py`: scrapes and upserts data to MongoDB.
-  - `scraper/scraper_txt.py`: scrapes and saves data as TXT in `scraper/output/`.
+- Two scraping implementations are available, both validating period continuity and bulk-upserting into MongoDB (`Restless_Gambler.Wingo_Dataset`):
+  - `scraper/mini_scraper.py` (**recommended**): Fast, browserless `requests`-based scraper (fetches 500 rows in ~4 seconds).
+  - `scraper/scraper.py`: Selenium-based browser scraper with dynamic popup dismissal, clock sync, and `.history` table parsing.
+- Both scrapers support `--debug-txt` (or `SAVE_DEBUG_TXT=true`) to save formatted `.txt` dumps under `scraper/output/debug/`.
 
 ## Repository Structure
 
@@ -26,18 +26,21 @@ RG3/
   requirements.txt
   README.md
   scraper/
+    mini_scraper.py
     scraper.py
-    scraper_txt.py
+    dom_helpers.py
     output/
+      logs/
+      debug/
 ```
 
 ## Requirements
 
 - Python 3.10+
-- Google Chrome installed
 - Internet connection
 - A valid login for the target Wingo site
-- MongoDB URI (only needed for `scraper.py`)
+- MongoDB URI (`MONGO_URI` in `.env`)
+- Google Chrome installed (only required for `scraper/scraper.py`, not `scraper/mini_scraper.py`)
 
 ## Installation
 
@@ -59,22 +62,30 @@ PASSWORD=your_password
 MONGO_URI=your_mongodb_connection_string
 ```
 
-`MONGO_URI` is required for `scraper.py` and optional for `scraper_txt.py`.
+`MONGO_URI` is required for both `mini_scraper.py` and `scraper.py`. Optional flags `SAVE_DEBUG_TXT=true` and `HEADLESS=true` are also supported.
 
 Never commit real secrets. Keep only placeholder values in `.env.example`.
 
 ## Run the Scrapers
 
-From `scraper/`:
+From the repository root:
 
 ```bash
-python scraper.py
+# Fast API scraper (default: 5 pages x 100 rows = 500 rows)
+python scraper/mini_scraper.py
+
+# Incremental API run with debug .txt dump
+python scraper/mini_scraper.py --until-existing --debug-txt
 ```
 
-or
+Or using the Selenium browser scraper:
 
 ```bash
-python scraper_txt.py
+# Headless browser run (default: 15 pages x 10 rows = 150 rows)
+python scraper/scraper.py --headless
+
+# Custom page count with debug .txt dump
+python scraper/scraper.py --headless --pages 5 --debug-txt
 ```
 
 ## Data Fields

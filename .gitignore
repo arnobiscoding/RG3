@@ -5,3 +5,5 @@ __pycache__/
 *.pyc
 scraper/output/
 .venv
+data/
+analysis/
