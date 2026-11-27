@@ -2,8 +2,8 @@ name: WinGo Mini Scraper
 
 on:
   schedule:
-    # Runs every 3 hours at :17 UTC to avoid top-of-hour runner queues
-    - cron: "17 */3 * * *"
+    # Runs every 2 hours at :17 UTC for >2h overlap on the 500-row (~4.1h) window
+    - cron: "17 */2 * * *"
   workflow_dispatch:
     inputs:
       until_existing:
