@@ -2,10 +2,12 @@ selenium
 pymongo
 python-dotenv
 webdriver-manager
-selenium-wire==5.1.0
-blinker==1.7.0
-# Heroku-specific dependencies
-chromedriver-autoinstaller
 
-# Optional: logging is built-in, but for advanced logging
-# python-dotenv (if you want .env support, not used in final script)
+scikit-learn
+tensorflow==2.21.0
+matplotlib
+xgboost
+protobuf==6.31.1
+numpy
+scipy
+pandas
