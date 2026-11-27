@@ -1,0 +1,59 @@
+name: WinGo Mini Scraper
+
+on:
+  schedule:
+    # Runs every 3 hours (each 500-row sweep covers ~4.1 hours of 30s rounds)
+    - cron: "0 */3 * * *"
+  workflow_dispatch:
+    inputs:
+      until_existing:
+        description: "Stop pagination once an already-stored period is reached"
+        type: boolean
+        default: true
+      pages:
+        description: "Number of pages to fetch (100 rows/page)"
+        type: string
+        default: "5"
+
+permissions:
+  contents: read
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install scraper dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install requests pymongo python-dotenv
+
+      - name: Run mini_scraper
+        env:
+          PHONE_NUMBER: ${{ secrets.PHONE_NUMBER }}
+          PASSWORD: ${{ secrets.PASSWORD }}
+          MONGO_URI: ${{ secrets.MONGO_URI }}
+        run: |
+          ARGS="--pages ${{ inputs.pages || '5' }}"
+          if [ "${{ inputs.until_existing }}" != "false" ]; then
+            ARGS="$ARGS --until-existing"
+          fi
+          python scraper/mini_scraper.py $ARGS
+
+      - name: Upload scraper logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mini-scraper-logs
+          path: scraper/output/logs/
+          if-no-files-found: ignore
+          retention-days: 7
