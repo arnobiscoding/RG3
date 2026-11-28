@@ -211,13 +211,14 @@ def fetch_wingo_history(
             if not period or not number:
                 continue
 
+            if period in stop_set:
+                hit_existing = True
+                break
+
             if period in seen_periods:
                 overlap_skipped += 1
                 continue
             seen_periods.add(period)
-
-            if period in stop_set:
-                hit_existing = True
 
             all_records.append({
                 "_id": period,
@@ -392,10 +393,14 @@ def run_mini_scraper(save_debug_txt=False, total_pages=5, page_size=100, until_e
 
         stop_at_periods = set()
         if until_existing:
-            latest = wingo_collection.find_one(sort=[("_id", -1)], projection={"_id": 1})
-            if latest and latest.get("_id"):
-                stop_at_periods.add(latest["_id"])
-                logging.info(f"Incremental mode enabled; will stop at stored period {latest['_id']}.")
+            latest_docs = list(
+                wingo_collection.find({}, {"_id": 1}).sort("_id", -1).limit(5)
+            )
+            stop_at_periods = {doc["_id"] for doc in latest_docs if doc.get("_id")}
+            if stop_at_periods:
+                logging.info(
+                    f"Incremental mode enabled; will stop at stored period {latest_docs[0]['_id']}."
+                )
 
         all_records = fetch_wingo_history(
             session,
@@ -404,6 +409,10 @@ def run_mini_scraper(save_debug_txt=False, total_pages=5, page_size=100, until_e
             stop_at_periods=stop_at_periods,
         )
         all_records = drop_duplicate_periods(all_records)
+
+        if until_existing and not all_records:
+            logging.info("No new records found since the latest stored period.")
+            return
 
         logging.info("Validating period sequence...")
         valid_records = get_valid_period_prefix(all_records)

@@ -7,3 +7,5 @@ scraper/output/
 .venv
 data/
 analysis/
+WEBAPP/
+
